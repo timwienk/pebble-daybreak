@@ -43,11 +43,13 @@ make format                 # apply clang-format to C and JS sources
 Formatting is enforced: `.clang-format` at the repo root, applied to `src/c/`,
 `src/pkjs/*.js`, and the hand-written test sources in `test/` (not the unity
 submodule). CI (`.github/workflows/ci.yml`) runs the format check and the test
-suite on every push and PR. The emulator has no real health data and only the
-phone half that `pebble install --emulator` runs, so logic is verified in the
-unit tests and the look in the emulator: `pebble screenshot --no-correction`
-gives the framebuffer's exact colours. `emu-set-time` doesn't redraw by itself;
-set a time two seconds before a minute to get a tick.
+suite on every push and PR, builds the `.pbw` with the SDK, and turns a `v*` tag
+into a GitHub release (see CONTRIBUTING.md, "Releasing"). The emulator has no
+real health data and only the phone half that `pebble install --emulator` runs,
+so logic is verified in the unit tests and the look in the emulator:
+`pebble screenshot --no-correction` gives the framebuffer's exact colours.
+`emu-set-time` doesn't redraw by itself; set a time two seconds before a minute
+to get a tick.
 
 When extending:
 - Adding an SDK call? Extend `test/pebble.h` and `test/pebble_mock.c` to match.

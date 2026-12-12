@@ -3,7 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -61,3 +65,47 @@ jobs:
         run: npm ci
       - name: pebble build
         run: pebble build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: daybreak
+          path: build/*.pbw
+          if-no-files-found: error
+
+  # A version tag gets a GitHub release with the .pbw and the changelog's
+  # section for that version.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, firmware]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag against package.json
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but package.json says $version"
+            exit 1
+          fi
+      - name: Release notes from the changelog
+        run: |
+          awk -v head="## [${GITHUB_REF_NAME#v}]" \
+            'index($0, head) == 1 { found = 1; next } /^## \[/ { found = 0 } found' \
+            CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          name: daybreak
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pbw="daybreak-$GITHUB_REF_NAME.pbw"
+          mv dist/*.pbw "$pbw"
+          gh release create "$GITHUB_REF_NAME" "$pbw" --verify-tag \
+            --title "Daybreak $GITHUB_REF_NAME" --notes-file notes.md
