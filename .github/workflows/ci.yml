@@ -42,8 +42,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      # pebble-tool needs uv for the SDK's venv, but doesn't depend on it.
       - name: Install pebble tool
-        run: pip install pebble-tool
+        run: pip install pebble-tool uv
       - name: Cache Pebble SDK
         uses: actions/cache@v6
         with:
