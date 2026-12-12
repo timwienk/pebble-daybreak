@@ -21,7 +21,7 @@ test: format-check test-js
 test-js:
 	node --test test/pkjs/*.test.js
 
-# Requires the pebble tool on PATH (SDK auto-resolves under ~/.pebble-sdk).
+# Requires the pebble tool on PATH and an installed SDK.
 build: format-check
 	pebble build
 

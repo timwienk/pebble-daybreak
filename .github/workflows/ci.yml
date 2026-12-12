@@ -40,18 +40,22 @@ jobs:
         with:
           node-version: 24
       - uses: actions/setup-python@v7
+        id: python
         with:
           python-version: '3.13'
       # pebble-tool needs uv for the SDK's venv, but doesn't depend on it.
       - name: Install pebble tool
         run: pip install pebble-tool uv
+      # pebble-tool 5 keeps SDKs here, and refuses to install one it has. The
+      # SDK's venv links to this job's Python, so its exact version is in the key.
       - name: Cache Pebble SDK
+        id: sdk-cache
         uses: actions/cache@v6
         with:
-          path: ~/.pebble-sdk
-          key: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-${{ hashFiles('package.json') }}
-          restore-keys: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-
+          path: ~/.local/share/pebble-sdk
+          key: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-python-${{ steps.python.outputs.python-version }}
       - name: Install SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: pebble sdk install ${{ env.PEBBLE_SDK_VERSION }}
       - name: npm dependencies (Clay)
         run: npm ci
