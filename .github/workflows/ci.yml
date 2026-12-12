@@ -9,17 +9,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      # Pinned to what dev machines run (node 24, clang-format 21.x — the pip
-      # wheel ships the LLVM binaries); apt's clang-format follows the image
-      # and its format rules drift between releases, silently redeciding
-      # format-check.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      # clang-format is pinned to 21.x (the pip wheel ships the LLVM binaries):
+      # apt's follows the image, and its format rules drift between releases,
+      # silently redeciding format-check.
       - name: Install clang-format
         run: pip install 'clang-format==21.*'
       - name: Format check + unit tests
@@ -34,15 +35,17 @@ jobs:
       # so bumping it here busts stale caches on its own.
       PEBBLE_SDK_VERSION: '4.44'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
       - name: Install pebble tool
         run: pip install pebble-tool
       - name: Cache Pebble SDK
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.pebble-sdk
           key: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-${{ hashFiles('package.json') }}
