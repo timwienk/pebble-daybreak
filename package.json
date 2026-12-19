@@ -16,7 +16,16 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "usesPermissions": [
-      "Location"
+      {
+        "name": "Location",
+        "reason": "To work out the ring's daytime, and to read the weather if a window shows it",
+        "required": true
+      },
+      {
+        "name": "Health",
+        "reason": "To show steps, sleep, active time and heart rate in the windows that use them",
+        "required": false
+      }
     ],
     "targetPlatforms": [
       "emery",
