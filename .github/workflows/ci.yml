@@ -107,5 +107,5 @@ jobs:
         run: |
           pbw="daybreak-$GITHUB_REF_NAME.pbw"
           mv dist/*.pbw "$pbw"
-          gh release create "$GITHUB_REF_NAME" "$pbw" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" "$pbw" screenshots/*.png --verify-tag \
             --title "Daybreak $GITHUB_REF_NAME" --notes-file notes.md

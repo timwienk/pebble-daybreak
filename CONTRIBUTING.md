@@ -48,8 +48,10 @@ Forking? Change these in one sweep:
 
 Set the new version in `package.json`, give it a section in `CHANGELOG.md`
 (`## [1.1.0]`), and push a tag of the same version (`v1.1.0`). CI then makes
-a GitHub release with that section as its notes and the `.pbw` attached. Every
-CI run also keeps its `.pbw` as an artifact.
+a GitHub release with that section as its notes, and the `.pbw` and the
+screenshots attached. Screenshots are named after their platform
+(`emery_ink.png`), as the Pebble appstore and `pebble publish --screenshots`
+want them. Every CI run also keeps its `.pbw` as an artifact.
 
 ## Conventions
 
