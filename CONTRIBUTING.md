@@ -44,6 +44,15 @@ Forking? Change these in one sweep:
 - `LICENSE.md`: add your `Required Notice` line after the others, which stay.
 - `resources/icon.png`: the menu icon.
 
+## Releasing
+
+Set the new version in `package.json`, give it a section in `CHANGELOG.md`
+(`## [1.1.0]`), and push a tag of the same version (`v1.1.0`). CI then makes
+a GitHub release with that section as its notes, and the `.pbw` and the
+screenshots attached. Screenshots are named after their platform
+(`emery_ink.png`), as the Pebble appstore and `pebble publish --screenshots`
+want them. Every CI run also keeps its `.pbw` as an artifact.
+
 ## Conventions
 
 - State globals are `s_`-prefixed; most live in `data.c` (declared in

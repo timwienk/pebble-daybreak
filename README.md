@@ -6,7 +6,7 @@ sky blue from sunrise to sunset and dark blue otherwise, with the sun moving
 along it. Inside, a big clock, the date, and six small windows for the
 readings you want.
 
-![Daybreak](screenshots/ink.png)
+![Daybreak](screenshots/emery_ink.png)
 
 Daybreak targets **emery** (Pebble Time 2), **flint** (Pebble 2 Duo) and
 **gabbro** (Pebble Round 2). On the Pebble 2 Duo's black-and-white screen the
@@ -29,7 +29,7 @@ clock and Gothic text. Daybreak shares no code with it.
 
 | Ink | Paper | Ink, at night | Pebble 2 Duo | Pebble Round 2 |
 |---|---|---|---|---|
-| ![Ink theme with the default windows](screenshots/ink.png) | ![Paper theme with week number, .beat time and battery, and sunrise, temperature and sunset](screenshots/paper.png) | ![Ink theme at night with week number, battery and quiet time, and steps, heart rate and UV](screenshots/night.png) | ![Ink on the Pebble 2 Duo](screenshots/flint.png) | ![Paper on the Pebble Round 2](screenshots/gabbro.png) |
+| ![Ink theme with the default windows](screenshots/emery_ink.png) | ![Paper theme with week number, .beat time and battery, and sunrise, temperature and sunset](screenshots/emery_paper.png) | ![Ink theme at night with week number, battery and quiet time, and steps, heart rate and UV](screenshots/emery_night.png) | ![Ink on the Pebble 2 Duo](screenshots/flint_ink.png) | ![Paper on the Pebble Round 2](screenshots/gabbro_paper.png) |
 
 Emulator captures (`pebble screenshot --no-correction`) at 35.90° N, 14.51° E
 on 30 March (the Pebble 2 Duo and the Pebble Round 2 on the 31st). Ink, the

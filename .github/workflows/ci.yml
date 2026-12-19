@@ -3,23 +3,28 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      # Pinned to what dev machines run (node 24, clang-format 21.x — the pip
-      # wheel ships the LLVM binaries); apt's clang-format follows the image
-      # and its format rules drift between releases, silently redeciding
-      # format-check.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      # clang-format is pinned to 21.x (the pip wheel ships the LLVM binaries):
+      # apt's follows the image, and its format rules drift between releases,
+      # silently redeciding format-check.
       - name: Install clang-format
         run: pip install 'clang-format==21.*'
       - name: Format check + unit tests
@@ -34,22 +39,73 @@ jobs:
       # so bumping it here busts stale caches on its own.
       PEBBLE_SDK_VERSION: '4.44'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
-      - name: Install pebble tool
-        run: pip install pebble-tool
-      - name: Cache Pebble SDK
-        uses: actions/cache@v4
+      - uses: actions/setup-python@v7
+        id: python
         with:
-          path: ~/.pebble-sdk
-          key: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-${{ hashFiles('package.json') }}
-          restore-keys: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-
+          python-version: '3.13'
+      # pebble-tool needs uv for the SDK's venv, but doesn't depend on it.
+      - name: Install pebble tool
+        run: pip install pebble-tool uv
+      # pebble-tool 5 keeps SDKs here, and refuses to install one it has. The
+      # SDK's venv links to this job's Python, so its exact version is in the key.
+      - name: Cache Pebble SDK
+        id: sdk-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pebble-sdk
+          key: ${{ runner.os }}-pebble-sdk-${{ env.PEBBLE_SDK_VERSION }}-python-${{ steps.python.outputs.python-version }}
       - name: Install SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: pebble sdk install ${{ env.PEBBLE_SDK_VERSION }}
       - name: npm dependencies (Clay)
         run: npm ci
       - name: pebble build
         run: pebble build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: daybreak
+          path: build/*.pbw
+          if-no-files-found: error
+
+  # A version tag gets a GitHub release with the .pbw and the changelog's
+  # section for that version.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, firmware]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag against package.json
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but package.json says $version"
+            exit 1
+          fi
+      - name: Release notes from the changelog
+        run: |
+          awk -v head="## [${GITHUB_REF_NAME#v}]" \
+            'index($0, head) == 1 { found = 1; next } /^## \[/ { found = 0 } found' \
+            CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          name: daybreak
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pbw="daybreak-$GITHUB_REF_NAME.pbw"
+          mv dist/*.pbw "$pbw"
+          gh release create "$GITHUB_REF_NAME" "$pbw" screenshots/*.png --verify-tag \
+            --title "Daybreak $GITHUB_REF_NAME" --notes-file notes.md
